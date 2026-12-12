@@ -1,0 +1,1 @@
+password для всех user "password"

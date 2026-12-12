@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Socket.IO Test</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  </head>
+  <body>
+    <h2>Socket.IO Тестер</h2>
+
+    <div>
+      <label>Токен:</label><br />
+      <input
+        type="text"
+        id="tokenInput"
+        placeholder="Вставьте JWT токен"
+        style="width: 500px"
+      />
+    </div>
+    <br />
+    <div>
+      <label>URL сервера:</label><br />
+      <input
+        type="text"
+        id="urlInput"
+        value="http://localhost:3000"
+        style="width: 300px"
+      />
+    </div>
+    <br />
+    <button onclick="connectSocket()">Подключиться</button>
+    <span id="status">Не подключено</span>
+
+    <hr />
+
+    <div>
+      <label>Сообщение:</label><br />
+      <input
+        type="text"
+        id="messageInput"
+        placeholder="Введите текст сообщения"
+        style="width: 300px"
+      />
+    </div>
+    <br />
+    <div>
+      <label>Room ID:</label><br />
+      <input type="number" id="roomInput" value="3" style="width: 100px" />
+    </div>
+    <br />
+    <button onclick="sendMessage()">Отправить</button>
+
+    <script>
+      let socket = null;
+
+      function connectSocket() {
+        const token = document.getElementById('tokenInput').value.trim();
+        const url = document.getElementById('urlInput').value.trim();
+
+        if (!token) {
+          alert('Введите токен');
+          return;
+        }
+
+        // Если уже было соединение — закрываем его перед новым
+        if (socket) {
+          socket.disconnect();
+        }
+
+        socket = io(url, {
+          auth: {
+            token: token,
+          },
+        });
+
+        socket.on('connect', () => {
+          console.log('Подключено! ID:', socket.id);
+          document.getElementById('status').textContent =
+            'Подключено: ' + socket.id;
+        });
+
+        socket.on('disconnect', () => {
+          document.getElementById('status').textContent = 'Отключено';
+        });
+
+        socket.on('connect_error', (err) => {
+          console.error('Ошибка подключения:', err.message);
+          document.getElementById('status').textContent =
+            'Ошибка: ' + err.message;
+        });
+
+        socket.on('msg_to_client', (data) => {
+          console.log('Ответ от сервера:', data);
+        });
+      }
+
+      function sendMessage() {
+        if (!socket || !socket.connected) {
+          alert('Сначала подключитесь к серверу');
+          return;
+        }
+
+        const text = document.getElementById('messageInput').value;
+        const roomID = Number(document.getElementById('roomInput').value);
+
+        if (!text) {
+          alert('Введите текст сообщения');
+          return;
+        }
+
+        socket.emit('msg_to_server', {
+          text: text,
+          roomID: roomID,
+        });
+
+        console.log('Сообщение отправлено:', { text, roomID });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        document
+          .getElementById('messageInput')
+          .addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendMessage();
+          });
+      });
+    </script>
+  </body>
+</html>
