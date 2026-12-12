@@ -1,31 +1,42 @@
 services:
-  # backend:
-  #   build: .
-  #   depends_on:
-  #     - db
-  #     - cache
-  db:
-    image: postgres:17
+  backend:
+    build: ./messendger
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - '6379:6379'
+  postgres:
+    image: postgres:18-alpine
+    container_name: chat_db
+    restart: always
     environment:
       POSTGRES_USER: user
-      POSTGRES_PASSWORD: ${PASSWORD}
-      POSTGRES_DB: my-awasme-db
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: chat_app
+    ports:
+      - '5432:5432'
     volumes:
-      - pg_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d my-awasme-db"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 30s
-  cache:
-    image: redis:7
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 30s
+      - postgres_data:/var/lib/postgresql/data
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_container
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    ports:
+      - '8080:80'
+    depends_on:
+      - postgres
 
 volumes:
-  pg_data:
+  postgres_data:
