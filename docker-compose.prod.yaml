@@ -1,0 +1,31 @@
+services:
+  # backend:
+  #   build: .
+  #   depends_on:
+  #     - db
+  #     - cache
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: ${PASSWORD}
+      POSTGRES_DB: my-awasme-db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d my-awasme-db"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+  cache:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  pg_data:
