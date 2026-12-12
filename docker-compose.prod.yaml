@@ -1,9 +1,5 @@
 services:
   db:
     restart: always
-    ports:
-      - "5432:5432"
   cache:
     restart: always
-    ports:
-      - "6379:6379"
