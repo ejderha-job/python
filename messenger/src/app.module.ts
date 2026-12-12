@@ -9,9 +9,11 @@ import { RoomModule } from './room/room.module';
 import { MailModule } from './mail/mail.module';
 import { QueueModule } from './queue/queue.module';
 import { HealthModule } from './health/health.module';
+import { FaviconController } from './common/controllers/favicon.controller';
 import * as Joi from 'joi';
 
 @Module({
+  controllers: [FaviconController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
