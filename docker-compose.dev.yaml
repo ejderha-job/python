@@ -4,7 +4,7 @@ services:
       - "5432:5432"
   backend:
     ports:
-    - "6379:6379"
+    - "3000:3000"
   redis:
     ports:
       - "6379:6379"
