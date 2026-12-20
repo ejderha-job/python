@@ -45,6 +45,18 @@ services:
 
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
+  counter:
+    build: ./counter
+    container_name: counter
+    restart: always
+    environment:
+      PORT: 3001
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/counter >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
   redis:
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
